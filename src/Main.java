@@ -20,7 +20,25 @@ public class Main {
         System.out.printf("Calculate binary groups %s\n", Arrays.toString(values));
         String myOutput = encoder.encodeBase64(values);
         System.out.printf("output \nJava Library:\t%s\nMy Own Encoder:\t%s\n", output, myOutput);
+        System.out.printf("Outputs match: %s\n", (output.equals(myOutput) ? "Match" : "Not Match"));
         return myOutput;
+    }
+
+    public static String decode(String input) {
+        Decoder decoder = new Decoder();
+        byte[] base64ToBytes = decoder.base64ToBytes(input);
+        System.out.printf("Base64 byte array of input %s\n", Arrays.toString(base64ToBytes));
+        String outputNonFormat = decoder.base10ToBase2(base64ToBytes, false);
+        String outputFormated = decoder.base10ToBase2(base64ToBytes, true);
+        System.out.printf("Formatted bit array of input %s and array length %d\n", outputFormated, outputFormated.length());
+        String sliced = decoder.sliceIntoEightElements(outputNonFormat);
+        int[] calculatedValues = decoder.calculateSlices(sliced);
+        System.out.printf("Calculate binary groups %s\n", Arrays.toString(calculatedValues));
+        String stdLibOutput = new String(Base64.getUrlDecoder().decode(input.getBytes(StandardCharsets.UTF_8)));
+        String myOwnDecoder = decoder.decode(calculatedValues);
+        System.out.printf("output \nJava Library:\t%s\nMy own decoder:\t%s\n", stdLibOutput, myOwnDecoder);
+        System.out.printf("Outputs match: %s\n", (stdLibOutput.equals(myOwnDecoder) ? "Match" : "Not Match"));
+        return myOwnDecoder;
     }
 
     public static void main(String[] args) throws IOException {
@@ -28,7 +46,16 @@ public class Main {
         while (true) {
             System.out.print("Enter string to check => ");
             String input = new BufferedReader(new InputStreamReader(System.in)).readLine();
-            encode(input);
+            switch (input.charAt(0)) {
+                case 'e':
+                    System.out.printf("%s\n", encode(input.substring(input.indexOf(' ')+1)) != null ? "Success" : "Failed");
+                    break;
+                case 'd':
+                    System.out.printf("%s\n", decode(input.substring(input.indexOf(' ')+1)) != null ? "Success" : "Failed");
+                    break;
+                default:
+                    System.out.println("Invalid input: e to encode d to decode string");
+            }
         }
     }
 }
